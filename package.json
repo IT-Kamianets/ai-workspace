@@ -1,0 +1,60 @@
+{
+  "name": "ai-workspace",
+  "version": "0.1.0",
+  "description": "Workspace tools for AI ITKP agents: list, read, search, write and edit files, and run commands, confined to one folder.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Kamianets/ai-workspace.git"
+  },
+  "homepage": "https://ai.itkamianets.com/packages/ai-workspace",
+  "bugs": {
+    "url": "https://github.com/IT-Kamianets/ai-workspace/issues"
+  },
+  "keywords": [
+    "files",
+    "shell",
+    "workspace",
+    "agent",
+    "ai",
+    "tools",
+    "itkamianets",
+    "ai-itkp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"test/**/*.test.js\"",
+    "prepublishOnly": "npm test",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "ai-core": "github:IT-Kamianets/ai-core"
+  }
+}

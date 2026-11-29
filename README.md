@@ -10,16 +10,16 @@ list, read, search, write, edit and delete files, and run commands, all inside o
 ## Install
 
 ```bash
-npm install github:IT-Kamianets/ai-workspace
+npm install @wawjs/ai-workspace
 ```
 
-Node.js 24 and [`ai-core`](https://github.com/IT-Kamianets/ai-core). No other dependencies.
+Node.js 24 and [`@wawjs/ai-core`](https://github.com/IT-Kamianets/ai-core). No other dependencies.
 
 ## Use it
 
 ```ts
-import { createAgent } from 'ai-core';
-import { workspaceTools } from 'ai-workspace';
+import { createAgent } from '@wawjs/ai-core';
+import { workspaceTools } from '@wawjs/ai-workspace';
 
 const root = process.cwd();
 const agent = createAgent({ name: 'coder', provider, tools: workspaceTools({ root }), cwd: root });

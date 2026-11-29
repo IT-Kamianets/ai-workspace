@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { defineTool, type Tool } from 'ai-core';
+import { defineTool, type Tool } from '@wawjs/ai-core';
 import { confine, globToRegExp, IGNORED } from './paths.js';
 
 export interface WorkspaceOptions {

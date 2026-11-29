@@ -7,4 +7,4 @@ export { workspaceTools, type WorkspaceOptions } from './tools.js';
 export { confine, globToRegExp, IGNORED } from './paths.js';
 
 /** The npm name of this package. */
-export const packageName = 'ai-workspace';
+export const packageName = '@wawjs/ai-workspace';

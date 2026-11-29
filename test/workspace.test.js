@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createAgent } from 'ai-core';
-import { scriptedProvider, textStep, toolStep } from 'ai-core/testing';
+import { createAgent } from '@wawjs/ai-core';
+import { scriptedProvider, textStep, toolStep } from '@wawjs/ai-core/testing';
 import { workspaceTools, confine, globToRegExp, packageName } from '../dist/index.js';
 
 let root;
@@ -35,7 +35,7 @@ after(async () => {
 	await rm(outside, { recursive: true, force: true });
 });
 
-test('the entry point exports the package name', () => assert.equal(packageName, 'ai-workspace'));
+test('the entry point exports the package name', () => assert.equal(packageName, '@wawjs/ai-workspace'));
 
 test('tools and access: read only, no commands, everything', () => {
 	assert.deepEqual(Object.keys(toolsOf({ readOnly: true })), ['files.list', 'files.read', 'files.search']);

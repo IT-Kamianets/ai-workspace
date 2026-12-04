@@ -5,7 +5,7 @@ tools confined to one folder, for coding agents.
 
 - Framework docs: https://ai.itkamianets.com (architecture, security, all packages)
 
-Status: 0.1.0. Seven tools, tested on Windows against a temporary workspace.
+Status: 0.2.0. Seven tools (root optional: the per-call cwd from ai-core), tested on Windows against a temporary workspace.
 
 ## Source map
 

@@ -4,8 +4,8 @@ Workspace tools for agents of the [IT Kamianets AI Framework](https://ai.itkamia
 list, read, search, write, edit and delete files, and run commands, all inside one folder. Layer
 **Integrations**. Coding agents such as wawCode are built on it.
 
-> Status: **0.1.0**. Tested on Windows against a temporary workspace, including links that point outside.
-> Not published to npm.
+> Status: **0.2.0**. Tested on Windows against a temporary workspace, including links that point outside.
+> On npm as `@wawjs/ai-workspace`.
 
 ## Install
 
@@ -35,13 +35,15 @@ const agent = createAgent({ name: 'coder', provider, tools: workspaceTools({ roo
 | `files.delete` | delete | Deletes a file or an empty folder. |
 | `shell.run` | execute | Runs a command in the workspace or a folder inside it; returns the exit code and output; stops at a timeout and when the turn is cancelled. |
 
-Options: `root` (required), `readOnly`, `commands: false` (no `shell.run`), `shell` (default: the system
+Options: `root` (optional: without it, each call works in the folder the agent gives it, which is the
+session's project folder when the agent has `workspaces`, else the agent's `cwd`; one set of tools then
+serves every project), `readOnly`, `commands: false` (no `shell.run`), `shell` (default: the system
 shell), `commandTimeoutSec` (default 120), `maxOutput` (characters, default 30000), `env` (extra
 environment for commands).
 
 ## Safety
 
-- Every path is resolved against `root`, through real paths, so `..`, absolute paths and links or
+- Every path is resolved against `root` (or the call's folder), through real paths, so `..`, absolute paths and links or
   junctions that lead outside are refused.
 - Writes, edits, deletes and commands need the user's approval (their access is not `read`); each shows a
   one-line summary such as `Edit src/app.ts: replace 3 line(s) with 4.` or `Run: npm test`.

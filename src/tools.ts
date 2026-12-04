@@ -5,8 +5,12 @@ import { defineTool, type Tool } from '@wawjs/ai-core';
 import { confine, globToRegExp, IGNORED } from './paths.js';
 
 export interface WorkspaceOptions {
-	/** The folder the tools work in. Nothing outside it can be read or changed. */
-	root: string;
+	/**
+	 * The folder the tools work in. Nothing outside it can be read or changed. Default: the folder the
+	 * agent gives each call (its session's project folder, or the agent's cwd), so one set of tools serves
+	 * every project of the agent.
+	 */
+	root?: string;
 	/** Offer only the read tools. Default false. */
 	readOnly?: boolean;
 	/** Offer shell.run. Default true (it always needs the user's approval unless trusted). */
@@ -46,7 +50,7 @@ async function walk(dir: string, rel: string, depth: number, onFile: (relPath: s
 
 /** Tools to list, read, search, write, edit and delete files, and run commands, inside one folder. */
 export function workspaceTools(options: WorkspaceOptions): Tool[] {
-	const root = options.root;
+	const rootOf = (ctx: { cwd: string }) => options.root ?? ctx.cwd;
 	const max = options.maxOutput ?? 30_000;
 	const read: Tool[] = [
 		defineTool<{ path?: string; depth?: number }>({
@@ -61,7 +65,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 				additionalProperties: false,
 			},
 			access: ['read'],
-			run: async ({ path = '.', depth = 2 }) => {
+			run: async ({ path = '.', depth = 2 }, ctx) => {
+				const root = rootOf(ctx);
 				const { absolute, relative } = await confine(root, path);
 				const lines: string[] = [];
 				const limit = 1000;
@@ -87,7 +92,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 				additionalProperties: false,
 			},
 			access: ['read'],
-			run: async ({ path, offset = 1, limit = 1000 }) => {
+			run: async ({ path, offset = 1, limit = 1000 }, ctx) => {
+				const root = rootOf(ctx);
 				const { absolute } = await confine(root, path);
 				const info = await stat(absolute);
 				if (info.isDirectory()) return { output: `${path} is a folder; use files.list.`, isError: true };
@@ -117,7 +123,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 				additionalProperties: false,
 			},
 			access: ['read'],
-			run: async ({ pattern, path = '.', glob, ignoreCase = false, maxResults = 100 }) => {
+			run: async ({ pattern, path = '.', glob, ignoreCase = false, maxResults = 100 }, ctx) => {
+				const root = rootOf(ctx);
 				let regex: RegExp;
 				try {
 					regex = new RegExp(pattern, ignoreCase ? 'i' : '');
@@ -172,7 +179,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 			},
 			access: ['write'],
 			summary: ({ path, content }) => `Write ${path} (${content.split('\n').length} lines).`,
-			run: async ({ path, content }) => {
+			run: async ({ path, content }, ctx) => {
+				const root = rootOf(ctx);
 				const { absolute, relative } = await confine(root, path);
 				let existed = true;
 				try {
@@ -201,7 +209,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 			},
 			access: ['write'],
 			summary: ({ path, oldText, newText }) => `Edit ${path}: replace ${oldText.split('\n').length} line(s) with ${newText.split('\n').length}.`,
-			run: async ({ path, oldText, newText, replaceAll = false }) => {
+			run: async ({ path, oldText, newText, replaceAll = false }, ctx) => {
+				const root = rootOf(ctx);
 				const { absolute, relative } = await confine(root, path);
 				const text = await readFile(absolute, 'utf8');
 				const crlf = text.includes('\r\n');
@@ -220,7 +229,8 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 			input: { type: 'object', properties: { path: { type: 'string', minLength: 1 } }, required: ['path'], additionalProperties: false },
 			access: ['delete'],
 			summary: ({ path }) => `Delete ${path}.`,
-			run: async ({ path }) => {
+			run: async ({ path }, ctx) => {
+				const root = rootOf(ctx);
 				const { absolute, relative } = await confine(root, path);
 				if (relative === '.') return { output: 'The workspace folder itself cannot be deleted.', isError: true };
 				const info = await stat(absolute);
@@ -249,8 +259,9 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 		},
 		access: ['execute'],
 		summary: ({ command, cwd }) => `Run: ${command}${cwd ? ` (in ${cwd})` : ''}`,
-		run: async ({ command, cwd = '.', timeoutSec }, { signal }) => {
-			const { absolute } = await confine(root, cwd);
+		run: async ({ command, cwd = '.', timeoutSec }, ctx) => {
+			const { signal } = ctx;
+			const { absolute } = await confine(rootOf(ctx), cwd);
 			const limit = timeoutSec ? timeoutSec * 1000 : timeout;
 			return new Promise((resolveRun) => {
 				const child = spawn(command, { cwd: absolute, shell: options.shell ?? true, windowsHide: true, env: { ...process.env, ...options.env } });

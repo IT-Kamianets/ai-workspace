@@ -1,6 +1,6 @@
 {
   "name": "@wawjs/ai-workspace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Workspace tools for AI ITKP agents: list, read, search, write and edit files, and run commands, confined to one folder.",
   "license": "MIT",
   "type": "module",
@@ -54,6 +54,6 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@wawjs/ai-core": "^0.3.0"
+    "@wawjs/ai-core": "^0.4.0"
   }
 }

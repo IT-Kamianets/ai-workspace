@@ -147,3 +147,15 @@ test('an agent fixes a file and runs a check, asking before the edit and the com
 	assert.match(asked[1], /^Run: /);
 	assert.match(await readFile(join(root, 'src', 'lib', 'math.ts'), 'utf8'), /a \+ b \+ 0/);
 });
+
+test('without root, every call works in the folder the agent gives it', async () => {
+	const { 'files.read': read, 'shell.run': run } = Object.fromEntries(workspaceTools({}).map((t) => [t.name, t]));
+	const output = await read.run({ path: 'package.json' }, ctx());
+	assert.match(typeof output === 'string' ? output : output.output, /"name": "demo"/);
+	const other = { ...ctx(), cwd: outside };
+	const secret = await read.run({ path: 'secret.txt' }, other);
+	assert.match(typeof secret === 'string' ? secret : secret.output, /outside secret/);
+	const refused = await read.run({ path: '../' + root.split(/[\/]/).pop() + '/package.json' }, other).catch((e) => ({ output: e.message, isError: true }));
+	assert.equal(refused.isError, true, 'still confined to the call folder');
+	assert.ok(run, 'shell.run is offered');
+});

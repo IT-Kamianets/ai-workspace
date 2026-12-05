@@ -54,6 +54,6 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@wawjs/ai-core": "^0.4.0"
+    "@wawjs/ai-core": "^0.4.2"
   }
 }

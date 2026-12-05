@@ -58,6 +58,49 @@ test('confine refuses paths and links that leave the workspace', async () => {
 	await assert.rejects(t['files.read'].run({ path: '../outside.txt' }, ctx()), /outside the workspace/);
 });
 
+test('confine follows a dangling link, so a write through it cannot leave the workspace', async (t) => {
+	const junction = join(root, 'dangling-folder');
+	const link = join(root, 'dangling.txt');
+	const target = join(outside, 'created.txt');
+	let made = 0;
+	try {
+		await symlink(join(outside, 'missing-folder'), junction, 'junction');
+		made++;
+		await assert.rejects(confine(root, 'dangling-folder/new.txt'), /leads outside/);
+	} catch (error) {
+		if (made) throw error;
+	}
+	try {
+		await symlink(target, link, 'file');
+	} catch {
+		if (!made) t.skip('links are not available here');
+		return void (await rm(junction, { force: true }));
+	}
+	try {
+		await assert.rejects(confine(root, 'dangling.txt'), /leads outside/);
+		await assert.rejects(toolsOf()['files.write'].run({ path: 'dangling.txt', content: 'planted' }, ctx()), /leads outside/);
+		await assert.rejects(stat(target), { code: 'ENOENT' });
+	} finally {
+		await rm(link, { force: true });
+		await rm(junction, { force: true });
+	}
+});
+
+test('files.search does not read files through links that lead outside', async (t) => {
+	const link = join(root, 'leak.txt');
+	try {
+		await symlink(join(outside, 'secret.txt'), link, 'file');
+	} catch {
+		return t.skip('file links are not available here');
+	}
+	try {
+		const out = await toolsOf()['files.search'].run({ pattern: 'secret' }, ctx());
+		assert.ok(!out.includes('leak.txt:1'), out);
+	} finally {
+		await rm(link, { force: true });
+	}
+});
+
 test('files.list shows folders first and skips build folders inside the tree', async () => {
 	const out = await toolsOf()['files.list'].run({ depth: 3 }, ctx());
 	const lines = out.split('\n');

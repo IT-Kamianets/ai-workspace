@@ -143,9 +143,10 @@ export function workspaceTools(options: WorkspaceOptions): Tool[] {
 					});
 				const hits: string[] = [];
 				for (const file of files) {
-					const full = join(root, file);
 					let buffer: Buffer;
 					try {
+						// A file link that leads outside the workspace is skipped, like any other path outside it.
+						const full = (await confine(root, file)).absolute;
 						const info = await stat(full);
 						if (info.size > 2 * 1024 * 1024) continue;
 						buffer = await readFile(full);

@@ -1,4 +1,4 @@
-import { realpath } from 'node:fs/promises';
+import { readlink, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 /** Folders skipped by listing and searching unless asked for. */
@@ -13,11 +13,18 @@ const inside = (root: string, target: string) => {
 async function realOfExisting(path: string): Promise<string> {
 	let current = path;
 	const missing: string[] = [];
-	for (;;) {
+	for (let links = 0; ; ) {
 		try {
 			const real = await realpath(current);
 			return missing.length ? resolve(real, ...missing.reverse()) : real;
 		} catch {
+			// A link whose target does not exist yet: follow it, so writing through it cannot leave the folder.
+			const target = await readlink(current).catch(() => undefined);
+			if (target !== undefined) {
+				if (++links > 40) throw new Error(`${path} goes through too many links.`);
+				current = resolve(await realpath(dirname(current)).catch(() => dirname(current)), target);
+				continue;
+			}
 			const parent = dirname(current);
 			if (parent === current) return path;
 			missing.push(current.slice(parent.length).replace(/^[\\/]/, ''));

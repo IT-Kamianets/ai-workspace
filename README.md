@@ -4,7 +4,7 @@ Workspace tools for agents of the [IT Kamianets AI Framework](https://ai.itkamia
 list, read, search, write, edit and delete files, and run commands, all inside one folder. Layer
 **Integrations**. Coding agents such as wawCode are built on it.
 
-> Status: **0.2.0**. Tested on Windows against a temporary workspace, including links that point outside.
+> Status: **0.2.1**. Tested on Windows and Linux against a temporary workspace, including links that point outside.
 > On npm as `@wawjs/ai-workspace`.
 
 ## Install
@@ -44,7 +44,8 @@ environment for commands).
 ## Safety
 
 - Every path is resolved against `root` (or the call's folder), through real paths, so `..`, absolute paths and links or
-  junctions that lead outside are refused.
+  junctions that lead outside are refused, also links whose target does not exist yet. `files.search` skips
+  files whose links lead outside.
 - Writes, edits, deletes and commands need the user's approval (their access is not `read`); each shows a
   one-line summary such as `Edit src/app.ts: replace 3 line(s) with 4.` or `Run: npm test`.
 - Commands run with the user's rights on the agent host. Trust a tool only after you know what it will run.

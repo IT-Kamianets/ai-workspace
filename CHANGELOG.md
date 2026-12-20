@@ -1,5 +1,11 @@
 # @wawjs/ai-workspace
 
+## 0.2.4
+
+### Patch Changes
+
+- [#5](https://github.com/IT-Kamianets/ai-workspace/pull/5) [`a1fa27c`](https://github.com/IT-Kamianets/ai-workspace/commit/a1fa27ce8f5335891842ae7b6d4c12564c370b92) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - Uses `@wawjs/ai-core` 0.5.0, so an agent installs one copy of ai-core and tools get the turn's approver (`context.approve`).
+
 ## 0.2.3
 
 ### Patch Changes
